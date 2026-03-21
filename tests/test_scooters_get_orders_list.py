@@ -9,10 +9,6 @@ from requests.exceptions import HTTPError
 from data_pak import *
 
 class TestOrdersListAPI:
-    @pytest.fixture(scope="function")
-    def api_client(self):
-        return ScootersApiClient()
-
     @allure.feature("Получение списка заказов")
     @allure.story("Успешное получение общего списка заказов")
     @allure.title("Тест успешного получения общего списка заказов (статус 200)")

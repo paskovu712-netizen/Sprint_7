@@ -1,22 +1,21 @@
 import pytest
+import allure
 import string
 import random
 import sys
 import os
-import allure
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 
-from api_client.scooters_api import ScootersApiClient
-from requests.exceptions import HTTPError
-
 class TestCreateCourierAPI:
-    @pytest.fixture(scope="function")
-    def api_client(self):
-        return ScootersApiClient()
 
-    @pytest.fixture
-    def registered_courier(self, api_client):
+    def generate_random_string(self, length: int, charset: str = string.ascii_letters) -> str:
+        return ''.join(random.choices(charset, k=length))
+
+    @allure.feature("Создание курьера")
+    @allure.story("Успешное создание курьера")
+    @allure.title("Тест успешного создания курьера с валидными данными")
+    def test_create_courier_success(self, api_client):
         # Генерация данных
         courier_data = {
             "login": self.generate_random_string(random.randint(2, 10), string.ascii_letters),
@@ -44,33 +43,25 @@ class TestCreateCourierAPI:
             "id": courier_id
         }
 
-        yield courier_info  # Возвращаем данные в тест
-
-        # Очистка после теста
+        # Проверка данных (в блоке try-finally для гарантии выполнения очистки)
         try:
-            with allure.step("Очистка: удаление курьера после теста"):
-                api_client.delete_courier(courier_id)
-        except Exception as e:
-            print(f"Ошибка при удалении курьера: {e}")
+            with allure.step("Проверка наличия ID курьера"):
+                assert courier_info["id"] is not None
+                assert isinstance(courier_info["id"], int)
 
-    def generate_random_string(self, length: int, charset: str = string.ascii_letters) -> str:
-        """Генерация случайной строки заданной длины"""
-        return ''.join(random.choices(charset, k=length))
-
-    @allure.feature("Создание курьера")
-    @allure.story("Успешное создание курьера")
-    @allure.title("Тест успешного создания курьера с валидными данными")
-    def test_create_courier_success(self, registered_courier):
-        with allure.step("Проверка наличия ID курьера"):
-            assert registered_courier["id"] is not None
-            assert isinstance(registered_courier["id"], int)
-
-        with allure.step("Проверка валидности созданных данных"):
-            assert len(registered_courier["login"]) >= 2 and len(registered_courier["login"]) <= 10
-            assert registered_courier["login"].isalpha()
-            assert len(registered_courier["password"]) == 4
-            assert registered_courier["password"].isdigit()
-            assert len(registered_courier["firstName"]) >= 2 and len(registered_courier["firstName"]) <= 10
+            with allure.step("Проверка валидности созданных данных"):
+                assert len(courier_info["login"]) >= 2 and len(courier_info["login"]) <= 10
+                assert courier_info["login"].isalpha()
+                assert len(courier_info["password"]) == 4
+                assert courier_info["password"].isdigit()
+                assert len(courier_info["firstName"]) >= 2 and len(courier_info["firstName"]) <= 10
+        finally:
+            # Очистка после теста
+            try:
+                with allure.step("Очистка: удаление курьера после теста"):
+                    api_client.delete_courier(courier_id)
+            except Exception as e:
+                print(f"Ошибка при удалении курьера: {e}")
 
     @allure.feature("Создание курьера")
     @allure.story("Обработка дубликатов")

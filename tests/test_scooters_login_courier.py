@@ -9,10 +9,6 @@ from requests.exceptions import HTTPError
 from data_pak import *
 
 class TestCourierAuth:
-    @pytest.fixture(scope="function")
-    def api_client(self):
-        return ScootersApiClient()
-
     @allure.feature("Авторизация курьера")
     @allure.story("Успешная авторизация")
     @allure.title("Тест успешной авторизации курьера с валидными данными (статус 200)")

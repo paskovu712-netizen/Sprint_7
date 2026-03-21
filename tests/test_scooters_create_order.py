@@ -8,10 +8,6 @@ from api_client.scooters_api import ScootersApiClient
 from data_pak import *
 
 class TestOrderAPI:
-    @pytest.fixture(scope="function")
-    def api_client(self):
-        return ScootersApiClient()
-
     @allure.feature("Создание заказа")
     @allure.story("Успешное создание заказа с валидными данными")
     @pytest.mark.parametrize("test_data", [
