@@ -5,7 +5,7 @@ import allure
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from api_client.scooters_api import ScootersApiClient
-from requests.exceptions import HTTPError
+
 from data_pak import *
 
 class TestOrdersListAPI:
@@ -67,10 +67,7 @@ class TestOrdersListAPI:
         message_invalid = f"Курьер с идентификатором {str(INVALID_LOGIN_DATA_4['id'])} не найден"
 
         with allure.step(f"Попытка получить список заказов для несуществующего курьера ID: {INVALID_LOGIN_DATA_4['id']}"):
-            try:
-                response = api_client.get_orders_list_courier(INVALID_LOGIN_DATA_4["id"])
-            except HTTPError as e:
-                response = e.response
+            response = api_client.get_orders_list_courier(INVALID_LOGIN_DATA_4["id"])
 
         with allure.step("Проверка статуса ответа — ожидается 404 (Not Found)"):
             assert response.status_code == 404

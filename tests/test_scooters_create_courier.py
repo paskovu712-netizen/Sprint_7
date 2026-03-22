@@ -43,43 +43,65 @@ class TestCreateCourierAPI:
             "id": courier_id
         }
 
-        # Проверка данных (в блоке try-finally для гарантии выполнения очистки)
-        try:
-            with allure.step("Проверка наличия ID курьера"):
-                assert courier_info["id"] is not None
-                assert isinstance(courier_info["id"], int)
+        # Проверка данных 
+        with allure.step("Проверка наличия ID курьера"):
+            assert courier_info["id"] is not None
+            assert isinstance(courier_info["id"], int)
 
-            with allure.step("Проверка валидности созданных данных"):
-                assert len(courier_info["login"]) >= 2 and len(courier_info["login"]) <= 10
-                assert courier_info["login"].isalpha()
-                assert len(courier_info["password"]) == 4
-                assert courier_info["password"].isdigit()
-                assert len(courier_info["firstName"]) >= 2 and len(courier_info["firstName"]) <= 10
-        finally:
-            # Очистка после теста
-            try:
-                with allure.step("Очистка: удаление курьера после теста"):
-                    api_client.delete_courier(courier_id)
-            except Exception as e:
-                print(f"Ошибка при удалении курьера: {e}")
+        with allure.step("Проверка валидности созданных данных"):
+            assert len(courier_info["login"]) >= 2 and len(courier_info["login"]) <= 10
+            assert courier_info["login"].isalpha()
+            assert len(courier_info["password"]) == 4
+            assert courier_info["password"].isdigit()
+            assert len(courier_info["firstName"]) >= 2 and len(courier_info["firstName"]) <= 10
+
+        # Очистка после теста
+        with allure.step("Очистка: удаление курьера после теста"):
+            api_client.delete_courier(courier_id)
 
     @allure.feature("Создание курьера")
     @allure.story("Обработка дубликатов")
     @allure.title("Тест создания курьера с уже существующим логином (ошибка 409)")
     def test_create_duplicate_courier_error(self, api_client):
+        # Генерация данных
         courier_data = {
             "login": self.generate_random_string(random.randint(2, 10), string.ascii_letters),
-            "password": "1234",
-            "firstName": "Test"
+            "password": self.generate_random_string(4, string.digits),
+            "firstName": self.generate_random_string(random.randint(2, 10), string.ascii_letters)
         }
 
         with allure.step("Первое создание курьера (успешно)"):
             response1 = api_client.create_courier(courier_data)
             assert response1.status_code == 201
+            assert response1.json() == {"ok": True}
+    
+        # Авторизация и получение ID
+        with allure.step("Авторизация курьера и получение ID"):
+            login_response = api_client.login_courier(
+                courier_data["login"],
+                courier_data["password"]
+            )
+            courier_id = login_response.json()["id"]
+
+        # Сохраняем все данные для теста
+        courier_info = {
+            **courier_data,
+            "id": courier_id
+        }
+
+        # Проверка данных 
+        with allure.step("Проверка наличия ID курьера"):
+            assert courier_info["id"] is not None
+            assert isinstance(courier_info["id"], int)
 
         with allure.step("Второе создание курьера с тем же логином (ожидается ошибка 409)"):
             response2 = api_client.create_courier(courier_data)
             assert response2.status_code == 409
+            assert response2.json() == {'code': 409, 'message': 'Этот логин уже используется. Попробуйте другой.'}            
+
+         # Очистка после теста
+        with allure.step("Очистка: удаление курьера после теста"):
+            api_client.delete_courier(courier_id)
 
     @allure.feature("Создание курьера")
     @allure.story("Валидация входных данных")
@@ -94,6 +116,7 @@ class TestCreateCourierAPI:
         with allure.step("Попытка создания курьера с пустым логином"):
             response = api_client.create_courier(invalid_courier_data)
             assert response.status_code == 400
+            assert response.json() == {"code": 400, "message": "Недостаточно данных для создания учетной записи"}
 
     @allure.feature("Создание курьера")
     @allure.story("Валидация входных данных")
@@ -108,3 +131,4 @@ class TestCreateCourierAPI:
         with allure.step("Попытка создания курьера с пустым паролем"):
             response = api_client.create_courier(invalid_courier_data)
             assert response.status_code == 400
+            assert response.json() == {"code": 400, "message": "Недостаточно данных для создания учетной записи"}

@@ -1,6 +1,6 @@
 import requests
 import allure
-from requests.exceptions import HTTPError
+
 from curl import BASE_URL
 
 class ScootersApiClient:

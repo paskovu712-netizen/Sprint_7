@@ -5,7 +5,7 @@ import allure
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from api_client.scooters_api import ScootersApiClient
-from requests.exceptions import HTTPError
+
 from data_pak import *
 
 class TestCourierAuth:
@@ -83,13 +83,10 @@ class TestCourierAuth:
     @allure.title("Тест авторизации без пароля (ошибка 400)")
     def test_login_missing_password_error(self, api_client):
         with allure.step(f"Попытка авторизации без пароля (логин: {INVALID_LOGIN_DATA_2['login']})"):
-            try:
-                response = api_client.login_courier(
-                    INVALID_LOGIN_DATA_2["login"],
-                    INVALID_LOGIN_DATA_2["password"]
-                )
-            except HTTPError as e:
-                response = e.response
+            response = api_client.login_courier(
+                INVALID_LOGIN_DATA_2["login"],
+                INVALID_LOGIN_DATA_2["password"]
+            )
 
         with allure.step("Проверка статуса ответа — ожидается 400 (Bad Request)"):
             assert response.status_code == 400
